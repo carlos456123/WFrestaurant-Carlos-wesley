@@ -1,237 +1,223 @@
 const API = "https://wfrestaurant-backend.onrender.com";
 
-// ── FUNÇÕES GERAIS ───────────────────────────────────────
-
-// ── TOASTS (Bootstrap) ────────────────────────────────────
-// Container fixo no canto inferior direito, criado sob demanda.
-function garantirToastContainer() {
+// ── TOAST ────────────────────────────────────────────────
+function toast(msg, tipo = "success") {
     if (!$("#toast-container").length) {
-        $("body").append(
-            '<div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;"></div>'
-        );
+        $("body").append(`<div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999"></div>`);
     }
-}
 
-// Substitui o antigo alert(). Uso: avisar("mensagem", "success"|"danger"|"warning"|"info")
-function avisar(msg, tipo = "info") {
-    garantirToastContainer();
+    const icones  = { success:"✓", danger:"✕", warning:"⚠", info:"ℹ" };
+    const titulos = { success:"Sucesso", danger:"Erro", warning:"Atenção", info:"Informação" };
+    const id = "toast-" + Date.now();
 
-    const cores = {
-        success: "text-bg-success",
-        danger:  "text-bg-danger",
-        warning: "text-bg-warning",
-        info:    "text-bg-info"
-    };
-    const classeCor = cores[tipo] || cores.info;
-    const id = `toast-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-
-    const html = `
-        <div id="${id}" class="toast align-items-center ${classeCor} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    $("#toast-container").append(`
+        <div id="${id}" class="toast align-items-center border-0 mb-2" role="alert">
             <div class="d-flex">
-                <div class="toast-body">${msg}</div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <span class="badge bg-${tipo} rounded-circle p-1" style="font-size:12px;width:22px;height:22px;display:flex;align-items:center;justify-content:center">
+                        ${icones[tipo]||"•"}
+                    </span>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;letter-spacing:.05em">${titulos[tipo]||""}</div>
+                        <div style="font-size:13px;color:#1c1c1c">${msg}</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
-        </div>`;
+        </div>
+    `);
 
-    $("#toast-container").append(html);
-
-    const elEl = document.getElementById(id);
-    const toast = new bootstrap.Toast(elEl, { delay: 4000 });
-    toast.show();
-
-    // Remove do DOM depois que sumir, pra não acumular elementos escondidos
-    elEl.addEventListener("hidden.bs.toast", () => elEl.remove());
+    const el = document.getElementById(id);
+    const t  = new bootstrap.Toast(el, { delay: 3500 });
+    t.show();
+    el.addEventListener("hidden.bs.toast", () => el.remove());
 }
 
+function avisar(msg) { toast(msg, "danger"); }
+
+// ── MODAL CONFIRMAÇÃO GLOBAL ─────────────────────────────
+function confirmar(mensagem, nomeItem, aoConfirmar) {
+    if (!$("#modal-confirmar").length) {
+        $("body").append(`
+            <div class="modal fade" id="modal-confirmar" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirmar ação</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p id="modal-confirmar-msg" style="color:#555;font-size:14px;margin-bottom:6px"></p>
+                            <p id="modal-confirmar-item" style="font-weight:700;color:#8b0000;font-size:14px;margin-bottom:6px"></p>
+                            <p style="font-size:12px;color:#999;margin:0">Essa ação não pode ser desfeita.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                            <button class="btn btn-danger btn-sm" id="modal-confirmar-btn">Confirmar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+    }
+
+    $("#modal-confirmar-msg").text(mensagem);
+    $("#modal-confirmar-item").text(nomeItem || "");
+
+    const modal = new bootstrap.Modal(document.getElementById("modal-confirmar"));
+    modal.show();
+
+    $("#modal-confirmar-btn").off("click").on("click", function() {
+        modal.hide();
+        aoConfirmar();
+    });
+}
+
+// ── HELPERS GERAIS ───────────────────────────────────────
 function formatarPreco(valor) {
     return `R$ ${parseFloat(valor).toFixed(2)}`;
 }
 
 function badgeStatus(status) {
-    const cores = {
-        "Preparando": "warning",
-        "Pronto":     "success",
-        "Entregue":   "primary",
-        "Cancelado":  "danger"
+    const map = {
+        "Preparando": ["warning","text-dark"],
+        "Pronto":     ["success","text-white"],
+        "Entregue":   ["primary","text-white"],
+        "Cancelado":  ["danger","text-white"]
     };
-    return `<span class="badge bg-${cores[status] || 'secondary'} text-dark">${status}</span>`;
+    const [bg, txt] = map[status] || ["secondary","text-white"];
+    return `<span class="badge bg-${bg} ${txt}">${status}</span>`;
 }
 
-function badgeDisponivel(disponivel) {
-    return disponivel
-        ? `<span class="badge bg-success">Sim</span>`
-        : `<span class="badge bg-danger">Não</span>`;
+function badgeDisponivel(disp) {
+    return disp
+        ? `<span class="badge bg-success">Disponível</span>`
+        : `<span class="badge bg-danger">Indisponível</span>`;
 }
 
-function mascaraTelefone(seletor) {
-    $(seletor).on("input", function () {
-        let v = $(this).val().replace(/\D/g, "");
-        if (v.length > 11) v = v.slice(0, 11);
-        if (v.length > 6)      v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+function mascaraTelefone(sel) {
+    $(sel).on("input", function() {
+        let v = $(this).val().replace(/\D/g,"");
+        if (v.length > 11) v = v.slice(0,11);
+        if      (v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
         else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
         else if (v.length > 0) v = `(${v}`;
         $(this).val(v);
     });
 }
 
-function getIdDaUrl() {
-    return new URLSearchParams(window.location.search).get("id");
-}
-
-function navAtivo(pagina) {
-    $(`.nav-link[data-p="${pagina}"]`).addClass("active");
-}
+function getIdDaUrl() { return new URLSearchParams(location.search).get("id"); }
+function navAtivo(p)  { $(`.nav-link[data-p="${p}"]`).addClass("active"); }
 
 // ── AUTH ─────────────────────────────────────────────────
-function getToken() {
-    return localStorage.getItem("token");
-}
-
-function authHeader() {
-    return { "Authorization": `Bearer ${getToken()}` };
-}
+function getToken()    { return localStorage.getItem("token"); }
+function authHeader()  { return { "Authorization": `Bearer ${getToken()}` }; }
 
 function exigirLogin(base) {
-    if (!getToken()) {
-        window.location.href = base + "login.html";
-    }
+    if (!getToken()) location.href = base + "login.html";
 }
 
 function sair(base) {
     localStorage.removeItem("token");
     localStorage.removeItem("usuario");
-    window.location.href = base + "login.html";
+    localStorage.removeItem("role");
+    location.href = base + "login.html";
 }
 
-// ── IMAGENS — pasta img/ ──────────────────────────────────
-// Recebe o nome do arquivo salvo no banco (ex: "frango.jpg")
-// e devolve o caminho correto considerando a profundidade da página.
-// base = "" para index.html (raiz) ou "../" para páginas dentro de pages/
-function caminhoImagem(nomeArquivo, base) {
-    if (!nomeArquivo) return null;
-    return `${base}img/${nomeArquivo}`;
-}
-
-// Thumbnail pequena (tabelas)
-function thumbPrato(nomeArquivo, nome, base) {
-    const src = caminhoImagem(nomeArquivo, base);
-    if (src) {
-        return `<img
-            src="${src}"
-            alt="${nome}"
-            class="thumb-prato"
-            onerror="this.outerHTML='<div class=\\'thumb-placeholder\\'>🍽️</div>'"
-        />`;
+// ── IMAGENS ──────────────────────────────────────────────
+function thumbPrato(arquivo, nome, base) {
+    if (arquivo) {
+        return `<img src="${base}img/${arquivo}" alt="${nome}" class="thumb-prato"
+            onerror="this.outerHTML='<div class=\\'thumb-placeholder\\'>🍽️</div>'"/>`;
     }
     return `<div class="thumb-placeholder">🍽️</div>`;
 }
 
-// Imagem grande (card do cardápio do cliente)
-function imagemPrato(nomeArquivo, nome, base) {
-    const src = caminhoImagem(nomeArquivo, base);
-    if (src) {
-        return `<img
-            src="${src}"
-            alt="${nome}"
-            class="imagem-prato"
-            onerror="this.outerHTML='<div class=\\'imagem-prato d-flex align-items-center justify-content-center\\' style=\\'font-size:40px\\'>🍽️</div>'"
-        />`;
+function imagemPrato(arquivo, nome, base) {
+    if (arquivo) {
+        return `<img src="${base}img/${arquivo}" alt="${nome}" class="imagem-prato"
+            onerror="this.parentElement.innerHTML='<div class=\\'imagem-placeholder\\'>🍽️</div>'"/>`;
     }
-    return `<div class="imagem-prato d-flex align-items-center justify-content-center" style="font-size:40px">🍽️</div>`;
+    return `<div class="imagem-placeholder">🍽️</div>`;
 }
 
-// ── SIDEBAR TOGGLE — funciona em qualquer tamanho de tela ─
+// ── SIDEBAR TOGGLE ────────────────────────────────────────
 function initSidebarToggle() {
     if (!$("#sidebar-overlay").length) {
         $("body").append('<div class="sidebar-overlay" id="sidebar-overlay"></div>');
     }
 
-    // Estado salvo (lembra se o usuário fechou a sidebar)
-    const fechada = localStorage.getItem("sidebarFechada") === "true";
-    if (fechada && window.innerWidth > 768) {
+    const isMobile = () => window.innerWidth <= 768;
+
+    // Estado salvo no desktop
+    if (!isMobile() && localStorage.getItem("sidebarFechada") === "true") {
         $("#sidebar").addClass("fechada");
         $(".main").addClass("expandido");
     }
 
-    // Toggle ao clicar no hambúrguer
+    // Mobile começa sempre fechada
+    if (isMobile()) {
+        $("#sidebar").addClass("fechada");
+    }
+
     $("#btn-hamburguer").on("click", function() {
-        const isMobile = window.innerWidth <= 768;
-
         $("#sidebar").toggleClass("fechada");
-        $(".main").toggleClass("expandido");
+        const fechada = $("#sidebar").hasClass("fechada");
 
-        const estaFechada = $("#sidebar").hasClass("fechada");
-
-        // No mobile, usa overlay; no desktop, apenas desliza
-        if (isMobile) {
-            $("#sidebar-overlay").toggleClass("ativo", !estaFechada);
+        if (isMobile()) {
+            $("#sidebar-overlay").toggleClass("ativo", !fechada);
         } else {
-            localStorage.setItem("sidebarFechada", estaFechada);
+            $(".main").toggleClass("expandido", fechada);
+            localStorage.setItem("sidebarFechada", fechada);
         }
     });
 
-    // Fecha ao clicar no overlay (mobile)
     $("#sidebar-overlay").on("click", function() {
         $("#sidebar").addClass("fechada");
         $(this).removeClass("ativo");
     });
 
-    // No mobile, sidebar sempre começa fechada (independente do localStorage)
-    if (window.innerWidth <= 768) {
-        $("#sidebar").addClass("fechada");
-        $(".main").removeClass("expandido");
-    }
-
-    // Fecha ao clicar em um link (mobile)
+    // Fecha ao clicar em link no mobile
     $(".sidebar .nav-link").on("click", function() {
-        if (window.innerWidth <= 768) {
+        if (isMobile()) {
             $("#sidebar").addClass("fechada");
             $("#sidebar-overlay").removeClass("ativo");
         }
     });
 }
 
-// ── TOPBAR — injeta o botão hambúrguer ───────────────────
+// ── TOPBAR ────────────────────────────────────────────────
 function initTopbar() {
     const topbar = $(".topbar");
-    if (topbar.length && !$("#btn-hamburguer").length) {
-        let titulo = topbar.children("div").first();
+    if (!topbar.length || $("#btn-hamburguer").length) return;
 
-        // Fallback: se não achar nenhum <div> filho direto, usa o primeiro filho qualquer
-        if (!titulo.length) {
-            titulo = topbar.children().first();
-        }
+    const btn = `
+        <button class="btn-hamburguer" id="btn-hamburguer" title="Menu">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="3" y1="6"  x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>`;
 
-        const botaoHTML = `
-            <button class="btn-hamburguer" id="btn-hamburguer" title="Abrir/Fechar menu">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <line x1="3" y1="6"  x2="21" y2="6"/>
-                    <line x1="3" y1="12" x2="21" y2="12"/>
-                    <line x1="3" y1="18" x2="21" y2="18"/>
-                </svg>
-            </button>
-        `;
-
-        if (titulo.length) {
-            titulo.wrap('<div class="topbar-left"></div>');
-            titulo.before(botaoHTML);
-        } else {
-            // Último fallback: insere direto no início da topbar
-            topbar.prepend(botaoHTML);
-        }
-
-        initSidebarToggle();
+    const filho = topbar.children("div").first();
+    if (filho.length) {
+        filho.wrap('<div class="topbar-left"></div>');
+        filho.before(btn);
+    } else {
+        topbar.prepend(btn);
     }
+
+    initSidebarToggle();
 }
 
-// ── SIDEBAR ──────────────────────────────────────────────
+// ── SIDEBAR HTML ──────────────────────────────────────────
 function renderSidebar(base) {
     const usuario = localStorage.getItem("usuario") || "Usuário";
-
     return `
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <span>🍽️ WF Restaurant</span>
+        <div class="brand-nome">🍽️ WF Restaurant</div>
         <small>Sistema de Gestão</small>
       </div>
 
@@ -270,17 +256,10 @@ function renderSidebar(base) {
         </a>
       </div>
 
-      <!-- Usuário logado + Sair -->
-      <div style="margin-top:auto; padding:12px 10px; border-top:1px solid rgba(255,255,255,0.15);">
-        <div style="font-size:12px; color:rgba(255,255,255,0.5); margin-bottom:2px;">Logado como</div>
-        <div style="font-size:13px; color:white; font-weight:500; margin-bottom:10px;">${usuario}</div>
-        <button
-          onclick="sair('${base}')"
-          class="btn btn-sm w-100"
-          style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2); font-size:12px;"
-        >
-          Sair
-        </button>
+      <div class="sidebar-footer">
+        <div class="sidebar-user-nome">${usuario}</div>
+        <div class="sidebar-user-label">Usuário logado</div>
+        <button class="btn-sair" onclick="sair('${base}')">← Sair</button>
       </div>
     </aside>`;
 }
