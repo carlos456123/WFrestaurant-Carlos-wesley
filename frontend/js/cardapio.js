@@ -64,7 +64,7 @@ function renderProds(lista) {
 
 // ── BUSCA ────────────────────────────────────────────────
 let timerBusca = null;
-$("#input-busca").on("input", function() {
+$("#busca-prato").on("input", function() {
     clearTimeout(timerBusca);
     const termo = $(this).val().trim().toLowerCase();
     timerBusca = setTimeout(() => {
