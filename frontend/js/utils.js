@@ -217,8 +217,13 @@ function renderSidebar(base) {
     return `
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-nome">🍽️ WF Restaurant</div>
-        <small>Sistema de Gestão</small>
+        <div class="brand-row">
+          <div class="logo-mark">WF</div>
+          <div>
+            <div class="brand-nome">WF Restaurant</div>
+            <small>Sistema de Gestão</small>
+          </div>
+        </div>
       </div>
 
       <div class="nav-group">
