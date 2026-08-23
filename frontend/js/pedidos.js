@@ -3,6 +3,20 @@ let paginaAtual = 1;
 const LIMIT = 10;
 const modal = new bootstrap.Modal(document.getElementById("modal-del"));
 
+// ── STAT CARDS (dashboard) ───────────────────────────────
+function carregarStats() {
+    $.get(`${API}/pedidos?page=1&limit=9999`, function(res) {
+        const lista = res.data || [];
+        $("#stat-total").text(res.total ?? lista.length);
+        $("#stat-preparando").text(lista.filter(p => p.status === "Preparando").length);
+        $("#stat-prontos").text(lista.filter(p => p.status === "Pronto").length);
+        const faturamento = lista.reduce((soma, p) => soma + Number(p.valor_total || 0), 0);
+        $("#stat-faturamento").text(formatarPreco(faturamento));
+    }).fail(() => {
+        $("#stat-total, #stat-preparando, #stat-prontos, #stat-faturamento").text("—");
+    });
+}
+
 // ── CARREGAR PEDIDOS COM PAGINAÇÃO ───────────────────────
 function carregar(page = 1) {
     paginaAtual = page;
@@ -81,6 +95,7 @@ $("#btn-del").on("click", function() {
             modal.hide();
             avisar("Pedido excluído com sucesso!", "success");
             carregar(paginaAtual);
+            carregarStats();
         },
         error(xhr) {
             if (xhr.status === 401) { avisar("Sessão expirada.", "danger"); sair("../"); }
@@ -90,3 +105,4 @@ $("#btn-del").on("click", function() {
 });
 
 carregar();
+carregarStats();

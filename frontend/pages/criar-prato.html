@@ -21,31 +21,84 @@
   </div>
 
   <div class="content">
-    <div class="card" style="max-width:520px">
-      <div class="card-body">
-        <form id="form-criar">
-          <div class="mb-3">
-            <label class="form-label">Nome *</label>
-            <input id="nome" type="text" class="form-control" required>
+    <div class="row g-4" style="max-width:900px">
+
+      <!-- COLUNA FORM -->
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header-wf">
+            <span class="card-title-wf">Informações do Prato</span>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Descrição</label>
-            <textarea id="descricao" class="form-control" rows="2"></textarea>
+          <div class="card-body">
+            <form id="form-criar">
+              <div class="mb-3">
+                <label class="form-label">Nome do prato *</label>
+                <input id="nome" type="text" class="form-control" placeholder="Ex: Frango à Parmegiana" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Descrição</label>
+                <textarea id="descricao" class="form-control" rows="3" placeholder="Ingredientes, modo de preparo, acompanhamentos..."></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Preço *</label>
+                <div class="input-group">
+                  <span class="input-group-text" id="prefixo-preco">R$</span>
+                  <input id="preco" type="number" step="0.01" min="0" class="form-control" placeholder="0,00" required>
+                </div>
+              </div>
+              <div class="mb-1">
+                <label class="form-label">Foto do prato</label>
+                <input id="imagem" type="text" class="form-control" list="imagens-disponiveis"
+                       placeholder="ex: frango_parmegiana.jpg" autocomplete="off">
+                <datalist id="imagens-disponiveis">
+                  <option value="camarao_catupiry.jpg">
+                  <option value="camarao_grega.jpg">
+                  <option value="camarao_parmegiana.jpg">
+                  <option value="file_acebolado.jpg">
+                  <option value="file_madeira.jpg">
+                  <option value="file_parmegiana.jpg">
+                  <option value="file_quatro_queijos.jpg">
+                  <option value="frango_champignon.jpg">
+                  <option value="frango_cubana.jpg">
+                  <option value="frango_delicia.jpg">
+                  <option value="frango_molho_branco.jpg">
+                  <option value="frango_parmegiana.jpg">
+                  <option value="peixe_camarao.jpg">
+                  <option value="peixe_delicia.jpg">
+                  <option value="peixe_parmegiana.jpg">
+                </datalist>
+                <div class="form-text" style="font-size:11px; color:var(--text-3); margin-top:5px">
+                  Comece a digitar pra ver as fotos já disponíveis, ou coloque um arquivo novo em <code>frontend/img/</code> e digite o nome exato (com extensão).
+                </div>
+              </div>
+              <button type="submit" class="btn btn-vermelho w-100 mt-3" id="btn-salvar">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Salvar Prato
+              </button>
+            </form>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Preço *</label>
-            <input id="preco" type="number" step="0.01" class="form-control" required>
+        </div>
+      </div>
+
+      <!-- COLUNA PREVIEW -->
+      <div class="col-lg-5">
+        <div class="card h-100">
+          <div class="card-header-wf">
+            <span class="card-title-wf">Pré-visualização</span>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Imagem (arquivo na pasta /img)</label>
-            <input id="imagem" type="text" class="form-control" placeholder="ex: frango-grelhado.jpg">
-            <div class="form-text" style="font-size:11px; color:#aaa">
-              Coloque a foto na pasta <code>frontend/img/</code> e digite o nome exato do arquivo, com extensão (.jpg, .png)
+          <div class="card-body d-flex flex-column align-items-center justify-content-center" style="min-height:280px">
+            <div id="preview-box" style="width:100%">
+              <div class="imagem-placeholder" id="preview-placeholder" style="border-radius:var(--radius-sm)">🍽️</div>
+              <img id="preview-img" src="" alt="" style="display:none; width:100%; height:200px; object-fit:cover; border-radius:var(--radius-sm)">
+            </div>
+            <div style="width:100%; margin-top:14px">
+              <div class="produto-nome" id="preview-nome" style="color:var(--text); font-size:15px; margin-bottom:2px">Nome do prato</div>
+              <div class="preco" id="preview-preco" style="font-size:16px">R$ 0,00</div>
             </div>
           </div>
-        <button type="submit" class="btn btn-vermelho w-100">Salvar Prato</button>
-        </form>
+        </div>
       </div>
+
     </div>
   </div>
 </div>

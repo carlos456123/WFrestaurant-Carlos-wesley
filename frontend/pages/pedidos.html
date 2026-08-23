@@ -20,7 +20,55 @@
   </div>
 
   <div class="content">
+
+    <!-- STAT CARDS -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-icon vermelho">
+          <svg width="20" height="20" fill="none" stroke="#b3261e" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Total de Pedidos</div>
+          <div class="stat-valor" id="stat-total">—</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amarelo">
+          <svg width="20" height="20" fill="none" stroke="#e0a72e" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Preparando</div>
+          <div class="stat-valor" id="stat-preparando">—</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon verde">
+          <svg width="20" height="20" fill="none" stroke="#3ea86b" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Prontos</div>
+          <div class="stat-valor" id="stat-prontos">—</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon azul">
+          <svg width="20" height="20" fill="none" stroke="#4d8fd6" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Faturamento</div>
+          <div class="stat-valor" id="stat-faturamento">—</div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
+      <div class="card-header-wf">
+        <span class="card-title-wf">Lista de Pedidos</span>
+        <button class="btn btn-outline-secondary btn-sm" onclick="carregar(paginaAtual)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.08-8.8"/></svg>
+          Atualizar
+        </button>
+      </div>
       <div class="card-body p-0">
         <table class="table table-hover mb-0">
           <thead>
