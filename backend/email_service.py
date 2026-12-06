@@ -1,94 +1,68 @@
-import os
+"""
+E-mail de boas-vindas, enviado em segundo plano (a API responde sem esperar).
+
+Atenção: o plano grátis do Render BLOQUEIA as portas de e-mail (25, 465 e 587).
+Lá, o envio por SMTP falha. Sem as variáveis MAIL_* o envio é só pulado,
+sem erro. Para e-mail em produção, use um serviço por API HTTP (Resend, Brevo).
+"""
+
 import smtplib
+from datetime import date
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from html import escape
+
 from fastapi import BackgroundTasks
 
-# ── CONFIGURAÇÕES — lidas do .env ────────────────────────
-MAIL_USERNAME = os.getenv("MAIL_USERNAME")
-MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
-MAIL_FROM     = os.getenv("MAIL_FROM")
-MAIL_SERVER   = "smtp.gmail.com"
-MAIL_PORT     = 465
+from config import EMAIL_CONFIGURADO, MAIL_FROM, MAIL_PASSWORD, MAIL_USERNAME
+
+SERVIDOR_SMTP = "smtp.gmail.com"
+PORTA_SMTP = 465  # SSL direto
+SEGUNDOS_DE_ESPERA = 10
 
 
-# ── FUNÇÃO INTERNA DE ENVIO ──────────────────────────────
-def _enviar(destinatario: str, assunto: str, corpo_html: str):
+def enviar_agora(destinatario: str, assunto: str, corpo_html: str) -> None:
     try:
-        msg = MIMEMultipart("alternative")
-        msg["Subject"] = assunto
-        msg["From"]    = f"WF Restaurant <{MAIL_FROM}>"
-        msg["To"]      = destinatario
+        mensagem = MIMEMultipart("alternative")
+        mensagem["Subject"] = assunto
+        mensagem["From"] = f"WF Restaurant <{MAIL_FROM}>"
+        mensagem["To"] = destinatario
+        mensagem.attach(MIMEText(corpo_html, "html", "utf-8"))
 
-        msg.attach(MIMEText(corpo_html, "html"))
-
-        # Porta 465 usa SSL direto (sem starttls)
-        with smtplib.SMTP_SSL(MAIL_SERVER, MAIL_PORT) as servidor:
+        with smtplib.SMTP_SSL(SERVIDOR_SMTP, PORTA_SMTP, timeout=SEGUNDOS_DE_ESPERA) as servidor:
             servidor.login(MAIL_USERNAME, MAIL_PASSWORD)
-            servidor.sendmail(MAIL_FROM, destinatario, msg.as_string())
+            servidor.sendmail(MAIL_FROM, destinatario, mensagem.as_string())
+        print(f"✓ E-mail enviado para {destinatario}")
+    except Exception as erro:  # e-mail nunca pode derrubar o cadastro
+        print(f"✕ Não foi possível enviar e-mail para {destinatario}: {erro}")
 
-        print(f"✓ Email enviado para {destinatario}")
-    except Exception as e:
-        print(f"✕ Erro ao enviar email: {e}")
+
+def montar_boas_vindas(nome: str, email: str) -> str:
+    nome, email = escape(nome), escape(email)  # o nome vem do usuário: nada de HTML injetado
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<body style="margin:0;background:#f4efe5;font-family:Arial,sans-serif">
+  <div style="max-width:520px;margin:40px auto;background:#fff;border-radius:12px;overflow:hidden">
+    <div style="background:#29251e;padding:28px 32px;text-align:center">
+      <h1 style="color:#d9a55b;font-size:22px;margin:0">WF Restaurant</h1>
+      <p style="color:#e7dfcf;font-size:13px;margin:6px 0 0">Sabor em cada detalhe.</p>
+    </div>
+    <div style="padding:32px;color:#29251e;font-size:14px;line-height:1.7">
+      <h2 style="font-size:19px;margin:0 0 12px">Olá, {nome}!</h2>
+      <p>Seu cadastro no <strong>WF Restaurant</strong> foi feito. Já dá para entrar e fazer seu pedido.</p>
+      <p style="background:#f4efe5;border-left:4px solid #8c6418;padding:12px 16px;border-radius:6px">
+        E-mail cadastrado: <strong>{email}</strong></p>
+      <p style="color:#6b6255">Se não foi você, é só ignorar este e-mail.</p>
+    </div>
+    <div style="background:#e7dfcf;padding:16px;text-align:center;color:#6b6255;font-size:12px">
+      WF Restaurant © {date.today().year} · e-mail automático, não responda.
+    </div>
+  </div>
+</body>
+</html>"""
 
 
-# ── EMAIL DE BOAS-VINDAS ─────────────────────────────────
-def enviar_boas_vindas(background: BackgroundTasks, nome: str, email: str):
-    assunto = "Bem-vindo ao WF Restaurant! 🍽️"
-
-    corpo = f"""
-    <!DOCTYPE html>
-    <html lang="pt-BR">
-    <head>
-      <meta charset="UTF-8">
-      <style>
-        body {{ font-family: Arial, sans-serif; background: #f8f7f4; margin: 0; padding: 0; }}
-        .container {{ max-width: 520px; margin: 40px auto; background: white;
-                      border-radius: 12px; overflow: hidden;
-                      box-shadow: 0 2px 12px rgba(0,0,0,0.08); }}
-        .header {{ background: #8b0000; padding: 32px 32px 24px; text-align: center; }}
-        .header h1 {{ color: white; font-size: 24px; margin: 0; }}
-        .header p  {{ color: rgba(255,255,255,0.8); font-size: 14px; margin: 6px 0 0; }}
-        .body {{ padding: 32px; }}
-        .body h2 {{ color: #1a1a1a; font-size: 20px; margin-bottom: 12px; }}
-        .body p  {{ color: #555; font-size: 14px; line-height: 1.7; margin-bottom: 12px; }}
-        .card {{ background: #f8f7f4; border-radius: 8px; padding: 16px 20px;
-                 margin: 20px 0; border-left: 4px solid #8b0000; }}
-        .card p {{ margin: 0; color: #333; font-size: 13px; }}
-        .btn {{ display: inline-block; background: #8b0000; color: white;
-                text-decoration: none; padding: 12px 28px; border-radius: 8px;
-                font-size: 14px; font-weight: 600; margin-top: 8px; }}
-        .footer {{ background: #f0ece6; padding: 20px 32px; text-align: center; }}
-        .footer p {{ color: #aaa; font-size: 12px; margin: 0; }}
-      </style>
-    </head>
-    <body>
-      <div class="container">
-        <div class="header">
-          <h1>🍽️ WF Restaurant</h1>
-          <p>Sistema de Gestão de Restaurante</p>
-        </div>
-
-        <div class="body">
-          <h2>Olá, {nome}! 👋</h2>
-          <p>Seu cadastro foi realizado com sucesso no <strong>WF Restaurant</strong>.</p>
-          <p>Agora você já pode acessar o sistema e começar a usar todas as funcionalidades disponíveis para o seu perfil.</p>
-
-          <div class="card">
-            <p>📧 <strong>Email cadastrado:</strong> {email}</p>
-          </div>
-
-          <p>Se você não realizou esse cadastro, ignore este email.</p>
-        </div>
-
-        <div class="footer">
-          <p>WF Restaurant — Sistema de Gestão © 2024</p>
-          <p>Este é um email automático, não responda.</p>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
-
-    # Dispara em background — API responde sem esperar o email
-    background.add_task(_enviar, email, assunto, corpo)
+def enviar_boas_vindas(background: BackgroundTasks, nome: str, email: str) -> None:
+    if not EMAIL_CONFIGURADO:
+        return
+    background.add_task(enviar_agora, email, "Bem-vindo ao WF Restaurant!", montar_boas_vindas(nome, email))

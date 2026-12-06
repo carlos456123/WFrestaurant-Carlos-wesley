@@ -1,65 +1,81 @@
-from datetime import datetime, timedelta
+"""
+Senha, token e perfil.
+
+Duas "portarias" para usar nas rotas:
+  - usuario_logado: qualquer pessoa com login válido (cliente fazendo pedido).
+  - apenas_admin:   só quem tem role "admin" (cozinha, cardápio, painel).
+"""
+
+from datetime import datetime, timedelta, timezone
 from typing import Optional
+
 import bcrypt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
+from config import ALGORITMO_TOKEN, CHAVE_SECRETA, MINUTOS_ATE_EXPIRAR
 from database import get_db
-from models import Usuario
-
-# ── CONFIGURAÇÕES ────────────────────────────────────────
-SECRET_KEY = "wf-restaurant-chave-secreta-2024"
-ALGORITHM  = "HS256"
-EXPIRA_EM  = 60  # minutos
+from models import PERFIL_ADMIN, Usuario
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
 
 
-# ── SENHA (bcrypt direto, sem passlib) ───────────────────
-def gerar_hash(senha: str) -> str:
-    salt = bcrypt.gensalt()
-    return bcrypt.hashpw(senha.encode("utf-8"), salt).decode("utf-8")
+# ── SENHA ────────────────────────────────────────────────
 
-def verificar_senha(senha_plana: str, senha_hash: str) -> bool:
-    return bcrypt.checkpw(
-        senha_plana.encode("utf-8"),
-        senha_hash.encode("utf-8")
-    )
+def gerar_hash(senha: str) -> str:
+    return bcrypt.hashpw(senha.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+def senha_confere(senha_digitada: str, senha_hash: str) -> bool:
+    return bcrypt.checkpw(senha_digitada.encode("utf-8"), senha_hash.encode("utf-8"))
 
 
 # ── TOKEN ────────────────────────────────────────────────
-def criar_token(dados: dict) -> str:
-    payload = dados.copy()
-    payload["exp"] = datetime.utcnow() + timedelta(minutes=EXPIRA_EM)
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+def criar_token(usuario: Usuario) -> str:
+    expira_em = datetime.now(timezone.utc) + timedelta(minutes=MINUTOS_ATE_EXPIRAR)
+    conteudo = {"sub": usuario.email, "nome": usuario.nome, "role": usuario.role, "exp": expira_em}
+    return jwt.encode(conteudo, CHAVE_SECRETA, algorithm=ALGORITMO_TOKEN)
 
 
-# ── VALIDAR TOKEN ────────────────────────────────────────
-def verificar_token(token: str = Depends(oauth2_scheme)) -> dict:
-    erro = HTTPException(
+# ── LOGIN ────────────────────────────────────────────────
+
+def buscar_usuario_por_email(db: Session, email: str) -> Optional[Usuario]:
+    return db.query(Usuario).filter(Usuario.email == email.strip().lower()).first()
+
+def autenticar_usuario(db: Session, email: str, senha: str) -> Optional[Usuario]:
+    usuario = buscar_usuario_por_email(db, email)
+    if usuario and senha_confere(senha, usuario.senha_hash):
+        return usuario
+    return None
+
+
+# ── PORTARIAS DAS ROTAS ──────────────────────────────────
+
+def usuario_logado(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> Usuario:
+    """Confere o token E busca o usuário no banco (se ele foi apagado, o token deixa de valer)."""
+    acesso_negado = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Token inválido ou expirado. Faça login novamente.",
+        detail="Sua sessão expirou. Faça login novamente.",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        if not payload.get("sub"):
-            raise erro
-        return payload
+        conteudo = jwt.decode(token, CHAVE_SECRETA, algorithms=[ALGORITMO_TOKEN])
     except JWTError:
-        raise erro
+        raise acesso_negado
 
-
-# ── BUSCAR E AUTENTICAR USUÁRIO ──────────────────────────
-def buscar_usuario(db: Session, email: str) -> Optional[Usuario]:
-    return db.query(Usuario).filter(Usuario.email == email).first()
-
-def autenticar_usuario(db: Session, email: str, senha: str) -> Optional[Usuario]:
-    usuario = buscar_usuario(db, email)
+    usuario = buscar_usuario_por_email(db, conteudo.get("sub", ""))
     if not usuario:
-        return None
-    if not verificar_senha(senha, usuario.senha_hash):
-        return None
+        raise acesso_negado
+    return usuario
+
+
+def apenas_admin(usuario: Usuario = Depends(usuario_logado)) -> Usuario:
+    """O perfil vem do BANCO, não do token: rebaixar alguém vale na hora."""
+    if usuario.role != PERFIL_ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Só a equipe do restaurante (admin) pode fazer isso.",
+        )
     return usuario
