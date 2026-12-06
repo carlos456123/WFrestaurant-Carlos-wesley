@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe5">
+<title>Cardápio · WF Restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon-btn" type="button" data-menu aria-label="Menu" aria-expanded="false"></button>
+    <div class="top__title"><h1>Cardápio</h1><small id="sub">Carregando os pratos…</small></div>
+  </header>
+  <main class="content content--menu">
+    <div class="menu-layout">
+      <section aria-label="Pratos">
+        <div class="menu-tools">
+          <div class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label class="sr" for="busca">Buscar prato</label>
+            <input class="input" id="busca" type="search" placeholder="Buscar prato ou ingrediente" autocomplete="off">
+          </div>
+          <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
+        </div>
+        <div class="dishes" id="dishes" aria-live="polite"></div>
+      </section>
+      <div class="cart-scrim" id="scrim"></div>
+      <aside class="cart card" id="cart" aria-labelledby="cart-h">
+        <span class="cart__grab" aria-hidden="true"></span>
+        <div class="cart__head"><h2 id="cart-h">Seu pedido</h2><button class="icon-btn cart-close" type="button" id="close" aria-label="Fechar pedido"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="cart__body" id="cart-body"></div>
+        <form class="cart__foot" id="checkout" novalidate>
+          <div class="seg" id="tipo" style="--n:2" role="group" aria-label="Onde é o pedido">
+            <span class="seg__pill" aria-hidden="true"></span>
+            <button type="button" aria-pressed="true" data-tipo="salao">Salão</button>
+            <button type="button" aria-pressed="false" data-tipo="delivery">Delivery</button>
+          </div>
+          <div class="field">
+            <label for="cli">Nome do cliente</label>
+            <input class="input" id="cli" autocomplete="name" aria-describedby="cli-e">
+            <p class="field__error" id="cli-e" hidden>Escreva o nome de quem pediu.</p>
+          </div>
+          <div class="field" id="f-mesa">
+            <label for="mesa">Número da mesa</label>
+            <input class="input" id="mesa" inputmode="numeric" maxlength="3" aria-describedby="mesa-e">
+            <p class="field__error" id="mesa-e" hidden>Escreva o número da mesa.</p>
+          </div>
+          <div class="field" id="f-tel" hidden>
+            <label for="tel">Telefone para contato</label>
+            <input class="input" id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 99999-9999" aria-describedby="tel-e">
+            <p class="field__error" id="tel-e" hidden>Escreva um telefone com DDD.</p>
+          </div>
+          <div class="total"><span class="muted" id="count">0 itens</span><span class="price" id="total">R$ 0,00</span></div>
+          <button class="btn btn--primary btn--wide" id="send" type="submit" disabled>Enviar pedido para a cozinha</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+</div>
+<button class="cartbar" id="cartbar" type="button" hidden><span><b id="bar-count">0 itens</b> · <span id="bar-total">R$ 0,00</span></span><span class="btn btn--sm">Ver pedido</span></button>
+<script src="config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/cardapio.js"></script>
+</body>
+</html>
