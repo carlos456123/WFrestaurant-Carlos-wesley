@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/app.css">
+<title>Prato · WF Restaurant</title>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon-btn" type="button" data-menu aria-label="Menu" aria-expanded="false"></button>
+    <div class="top__title"><h1 id="title">Novo prato</h1><small id="sub">Como o cliente vai ver no cardápio</small></div>
+    <div class="top__actions"><a class="btn btn--ghost btn--sm" href="cardapio-admin.html">Voltar aos pratos</a></div>
+  </header>
+  <main class="content">
+    <div class="editor">
+      <form class="card" id="form" novalidate>
+        <div class="field">
+          <label for="nome">Nome do prato</label>
+          <input class="input" id="nome" maxlength="60" required aria-describedby="nome-e" placeholder="Frango à Parmegiana">
+          <p class="field__error" id="nome-e" hidden>Escreva o nome do prato.</p>
+        </div>
+        <div class="field">
+          <label for="desc">Descrição</label>
+          <textarea class="input" id="desc" maxlength="160" rows="3" placeholder="O que vem no prato: proteína, molho e acompanhamentos."></textarea>
+          <span class="counter" id="desc-n">0/160</span>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="preco">Preço</label>
+            <div class="affix"><span>R$</span><input class="input num" id="preco" inputmode="decimal" required aria-describedby="preco-e" placeholder="42,90"></div>
+            <p class="field__error" id="preco-e" hidden>Escreva um preço maior que zero, como 42,90.</p>
+          </div>
+          <div class="field">
+            <span class="label" id="disp-l">Disponível hoje</span>
+            <div class="switch-row"><button class="switch" type="button" role="switch" id="disp" aria-checked="true" aria-labelledby="disp-l"></button><span class="muted" id="disp-t">Aparece no cardápio</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="foto-l">Foto</span>
+          <div class="photos" id="photos" role="radiogroup" aria-labelledby="foto-l"></div>
+          <details style="margin-top:6px"><summary class="field__hint" style="cursor:pointer;min-height:32px">Usar outro arquivo da pasta img/</summary>
+            <input class="input" id="arquivo" placeholder="nome_do_arquivo.jpg" style="margin-top:8px" aria-label="Nome do arquivo da foto"></details>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn--primary" id="save" type="submit">Salvar prato</button>
+          <button class="btn btn--secondary" id="save-new" type="button">Salvar e criar outro</button>
+          <span class="spacer"></span>
+          <button class="btn btn--ghost" id="del" type="button" hidden>Excluir prato</button>
+        </div>
+      </form>
+      <aside class="preview" aria-label="Prévia">
+        <span class="label">Prévia no cardápio</span>
+        <article class="dish"><div class="dish__img" id="pv-img"></div><div class="dish__body"><h3 id="pv-nome">Nome do prato</h3><p id="pv-desc">A descrição aparece aqui.</p><div class="dish__foot"><span class="price" id="pv-preco">R$ 0,00</span><span class="btn btn--primary btn--sm">Adicionar</span></div></div></article>
+        <p class="field__hint" id="pv-off" hidden>Indisponível: o prato fica fora do cardápio do cliente.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="../config.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/prato.js"></script>
+</body>
+</html>
