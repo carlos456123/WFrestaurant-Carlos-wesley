@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/app.css">
+<title>Painel de pedidos · WF Restaurant</title>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon-btn" type="button" data-menu aria-label="Menu" aria-expanded="false"></button>
+    <div class="top__title"><h1>Painel de pedidos</h1><small id="sub">Carregando…</small></div>
+    <div class="top__actions"><button class="btn btn--ghost btn--sm" type="button" id="refresh">Atualizar</button></div>
+  </header>
+  <main class="content">
+    <div class="kpis" id="kpis" role="region" aria-label="Resumo"></div>
+    <div class="board-tools">
+      <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="busca">Buscar cliente ou mesa</label><input class="input" id="busca" type="search" placeholder="Buscar cliente, mesa ou telefone" autocomplete="off"></div>
+      <span class="muted" id="stamp" aria-live="polite"></span>
+    </div>
+    <div class="seg board-seg" id="seg" style="--n:3" role="group" aria-label="Coluna">
+      <span class="seg__pill" aria-hidden="true"></span>
+      <button type="button" aria-pressed="true" data-col="Preparando">Na cozinha</button>
+      <button type="button" aria-pressed="false" data-col="Pronto">Prontos</button>
+      <button type="button" aria-pressed="false" data-col="Entregue">Entregues</button>
+    </div>
+    <div class="board" id="board"></div>
+    <p class="cancel-note" id="cancel-note" hidden></p>
+  </main>
+</div>
+<script src="../config.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/painel.js"></script>
+</body>
+</html>
