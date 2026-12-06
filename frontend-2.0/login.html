@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#29251e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+<title>Entrar · WF Restaurant</title>
+</head>
+<body>
+<main class="auth">
+  <div class="auth__art">
+    <div class="plates" aria-hidden="true">
+      <figure style="--k:0"><img src="img/frango_parmegiana.jpg" alt=""></figure>
+      <figure style="--k:1"><img src="img/camarao_catupiry.jpg" alt=""></figure>
+      <figure style="--k:2"><img src="img/file_acebolado.jpg" alt=""></figure>
+      <figure style="--k:3"><img src="img/peixe_camarao.jpg" alt=""></figure>
+      <figure style="--k:4"><img src="img/frango_champignon.jpg" alt=""></figure>
+      <figure style="--k:5"><img src="img/file_madeira.jpg" alt=""></figure>
+      <figure style="--k:6"><img src="img/camarao_grega.jpg" alt=""></figure>
+      <figure style="--k:7"><img src="img/frango_cubana.jpg" alt=""></figure>
+      <figure style="--k:8"><img src="img/peixe_parmegiana.jpg" alt=""></figure>
+    </div>
+    <div class="auth__brand"><img src="img/marca/wf-logo-full.png" alt="WF Restaurant, sabor em cada detalhe" width="340" height="106"></div>
+    <div class="auth__copy" aria-hidden="true">
+      <h2>Pedidos do salão e do delivery num lugar só</h2>
+      <p>Cardápio com 15 pratos da casa, comandas por mesa ou telefone e o painel da cozinha atualizado a cada pedido.</p>
+    </div>
+  </div>
+  <div class="auth__form">
+    <form class="auth__box" id="form" novalidate>
+      <div>
+        <h1>Entrar no sistema</h1>
+        <p class="muted" style="margin-top:8px">Use o email e a senha da sua conta.</p>
+      </div>
+      <p class="notice notice--ok" id="ok" hidden></p>
+      <p class="notice notice--erro" id="erro" role="alert" hidden></p>
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" type="email" autocomplete="email" inputmode="email" required>
+      </div>
+      <div class="field">
+        <label for="senha">Senha</label>
+        <div class="pw"><input class="input" id="senha" type="password" autocomplete="current-password" required><button type="button" data-show aria-pressed="false">Mostrar</button></div>
+      </div>
+      <button class="btn btn--primary btn--wide" id="entrar" type="submit">Entrar</button>
+      <p class="auth__alt">Ainda não tem conta? <a href="cadastro.html">Criar conta</a></p>
+    </form>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+  const { api, session, toast, busy, go } = WF;
+  if (session.token) go("index.html");
+  const $ = (s) => document.querySelector(s);
+  const p = new URLSearchParams(location.search);
+  if (p.get("cadastro") === "ok") { $("#ok").textContent = "Conta criada. Entre com o email e a senha que você cadastrou."; $("#ok").hidden = false; $("#email").value = p.get("email") || ""; }
+  document.querySelector("[data-show]").addEventListener("click", (e) => { const i = $("#senha"), on = i.type === "password"; i.type = on ? "text" : "password"; e.currentTarget.textContent = on ? "Ocultar" : "Mostrar"; e.currentTarget.setAttribute("aria-pressed", on); });
+  $("#form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("#email").value.trim(), senha = $("#senha").value;
+    const erro = $("#erro"); erro.hidden = true;
+    if (!email || !senha) { erro.textContent = "Preencha o email e a senha."; erro.hidden = false; (email ? $("#senha") : $("#email")).focus(); return; }
+    const btn = $("#entrar"); busy(btn, true, "Entrando…");
+    const slow = setTimeout(() => toast("O servidor está acordando, pode levar até 30 segundos.", "aviso"), 4000);
+    try { session.save(await api("/login", { method: "POST", body: { email, senha }, auth: false })); go("index.html"); }
+    catch (err) { erro.textContent = err.message; erro.hidden = false; busy(btn, false); $("#senha").select(); }
+    finally { clearTimeout(slow); }
+  });
+}
+</script>
+</body>
+</html>

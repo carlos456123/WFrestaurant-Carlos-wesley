@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#29251e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+<title>Criar conta · WF Restaurant</title>
+</head>
+<body>
+<main class="auth">
+  <div class="auth__art">
+    <div class="plates" aria-hidden="true">
+      <figure style="--k:0"><img src="img/frango_parmegiana.jpg" alt=""></figure>
+      <figure style="--k:1"><img src="img/camarao_catupiry.jpg" alt=""></figure>
+      <figure style="--k:2"><img src="img/file_acebolado.jpg" alt=""></figure>
+      <figure style="--k:3"><img src="img/peixe_camarao.jpg" alt=""></figure>
+      <figure style="--k:4"><img src="img/frango_champignon.jpg" alt=""></figure>
+      <figure style="--k:5"><img src="img/file_madeira.jpg" alt=""></figure>
+      <figure style="--k:6"><img src="img/camarao_grega.jpg" alt=""></figure>
+      <figure style="--k:7"><img src="img/frango_cubana.jpg" alt=""></figure>
+      <figure style="--k:8"><img src="img/peixe_parmegiana.jpg" alt=""></figure>
+    </div>
+    <div class="auth__brand"><img src="img/marca/wf-logo-full.png" alt="WF Restaurant, sabor em cada detalhe" width="340" height="106"></div>
+    <div class="auth__copy" aria-hidden="true">
+      <h2>Pedidos do salão e do delivery num lugar só</h2>
+      <p>Cardápio com 15 pratos da casa, comandas por mesa ou telefone e o painel da cozinha atualizado a cada pedido.</p>
+    </div>
+  </div>
+  <div class="auth__form">
+    <form class="auth__box" id="form" novalidate>
+      <div>
+        <h1>Criar conta</h1>
+        <p class="muted" style="margin-top:8px">Com a conta você faz pedidos no salão ou por delivery.</p>
+      </div>
+      <p class="notice notice--erro" id="erro" role="alert" hidden></p>
+      <div class="field">
+        <label for="nome">Nome</label>
+        <input class="input" id="nome" autocomplete="name" required aria-describedby="nome-e">
+        <p class="field__error" id="nome-e" hidden>Escreva seu nome.</p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-e">
+        <p class="field__error" id="email-e" hidden>Escreva um email com @, como nome@exemplo.com.</p>
+      </div>
+      <div class="field">
+        <label for="senha">Senha</label>
+        <div class="pw"><input class="input" id="senha" type="password" autocomplete="new-password" required aria-describedby="senha-e senha-h"><button type="button" data-show aria-pressed="false">Mostrar</button></div>
+        <p class="field__hint" id="senha-h">Pelo menos 6 caracteres.</p>
+        <p class="field__error" id="senha-e" hidden>A senha precisa de pelo menos 6 caracteres.</p>
+      </div>
+      <div class="field">
+        <label for="senha2">Repita a senha</label>
+        <input class="input" id="senha2" type="password" autocomplete="new-password" required aria-describedby="senha2-e">
+        <p class="field__error" id="senha2-e" hidden>As duas senhas não são iguais.</p>
+      </div>
+      <button class="btn btn--primary btn--wide" id="criar" type="submit">Criar conta</button>
+      <p class="auth__alt">Já tem conta? <a href="login.html">Entrar</a></p>
+    </form>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+  const { api, busy, go } = WF;
+  const $ = (s) => document.querySelector(s);
+  document.querySelector("[data-show]").addEventListener("click", (e) => { const on = $("#senha").type === "password"; ["#senha", "#senha2"].forEach((s) => ($(s).type = on ? "text" : "password")); e.currentTarget.textContent = on ? "Ocultar" : "Mostrar"; e.currentTarget.setAttribute("aria-pressed", on); });
+  const rules = { nome: (v) => v.trim().length > 1, email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), senha: (v) => v.length >= 6, senha2: (v) => v === $("#senha").value };
+  const check = (id) => { const ok = rules[id]($("#" + id).value); $("#" + id).setAttribute("aria-invalid", String(!ok)); $(`#${id}-e`).hidden = ok; return ok; };
+  Object.keys(rules).forEach((id) => $("#" + id).addEventListener("blur", () => { if ($("#" + id).value) check(id); }));
+  $("#form").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("#erro").hidden = true;
+    const bad = Object.keys(rules).filter((id) => !check(id));
+    if (bad.length) { $("#" + bad[0]).focus(); return; }
+    const btn = $("#criar"); busy(btn, true, "Criando conta…");
+    try { await api("/usuarios", { method: "POST", body: { nome: $("#nome").value.trim(), email: $("#email").value.trim(), senha: $("#senha").value }, auth: false }); go("login.html?cadastro=ok&email=" + encodeURIComponent($("#email").value.trim())); }
+    catch (err) { $("#erro").textContent = err.message; $("#erro").hidden = false; busy(btn, false); }
+  });
+}
+</script>
+</body>
+</html>
