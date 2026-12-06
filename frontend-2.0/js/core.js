@@ -35,7 +35,8 @@
 
   // ── API ──────────────────────────────────────────────────
   class ApiError extends Error { constructor(status, detail) { super(detail); this.status = status; } }
-  async function api(path, { method = "GET", body, auth = method !== "GET" } = {}) {
+  async function api(path, { method = "GET", body, auth = true } = {}) {
+    // Manda o token sempre que houver login: o back-end 2.0 protege também a leitura dos pedidos.
     if (CFG.demo) return demo(path, method, body);
     const headers = { "Content-Type": "application/json" };
     if (auth && session.token) headers.Authorization = `Bearer ${session.token}`;
