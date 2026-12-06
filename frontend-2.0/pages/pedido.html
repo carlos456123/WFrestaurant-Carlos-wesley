@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/app.css">
+<title>Pedido · WF Restaurant</title>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon-btn" type="button" data-menu aria-label="Menu" aria-expanded="false"></button>
+    <div class="top__title"><h1 id="title">Pedido</h1><small id="sub">Carregando…</small></div>
+    <div class="top__actions"><a class="btn btn--ghost btn--sm" href="pedidos.html">Voltar ao painel</a></div>
+  </header>
+  <main class="content">
+    <div class="editor">
+      <form class="card" id="form" novalidate>
+        <div class="two">
+          <div class="field"><label for="cli">Cliente</label><input class="input" id="cli" required aria-describedby="cli-e"><p class="field__error" id="cli-e" hidden>Escreva o nome do cliente.</p></div>
+          <div class="field"><label for="onde">Mesa ou telefone</label><input class="input" id="onde" required aria-describedby="onde-e" placeholder="Mesa 4 ou (81) 99999-9999"><p class="field__error" id="onde-e" hidden>Escreva a mesa ou o telefone.</p></div>
+        </div>
+        <div class="field"><label for="prato">Prato</label><select class="input" id="prato"></select></div>
+        <div class="two">
+          <div class="field"><span class="label" id="q-l">Quantidade</span>
+            <div class="stepper stepper--light" role="group" aria-labelledby="q-l" style="justify-self:start;height:46px"><button type="button" id="q-dec" aria-label="Tirar um" style="width:46px;height:46px">−</button><output id="q" style="min-width:36px">1</output><button type="button" id="q-inc" aria-label="Pôr mais um" style="width:46px;height:46px">+</button></div></div>
+          <div class="field"><label for="valor">Valor total</label><div class="affix"><span>R$</span><input class="input num" id="valor" inputmode="decimal" aria-describedby="valor-h"></div><p class="field__hint" id="valor-h">Calculado pelo preço × quantidade; pode ajustar à mão.</p></div>
+        </div>
+        <div class="field"><span class="label" id="st-l">Status</span>
+          <div class="seg" id="st" style="--n:4" role="group" aria-labelledby="st-l"><span class="seg__pill" aria-hidden="true"></span>
+            <button type="button" data-st="Preparando" aria-pressed="false">Na cozinha</button><button type="button" data-st="Pronto" aria-pressed="false">Pronto</button><button type="button" data-st="Entregue" aria-pressed="false">Entregue</button><button type="button" data-st="Cancelado" aria-pressed="false">Cancelado</button></div></div>
+        <div class="form-actions"><button class="btn btn--primary" id="save" type="submit">Salvar pedido</button><span class="spacer"></span><button class="btn btn--ghost" id="del" type="button">Excluir pedido</button></div>
+      </form>
+      <aside class="preview" aria-label="Prato do pedido"><span class="label">Prato</span>
+        <article class="dish"><div class="dish__img" id="pv-img"></div><div class="dish__body"><h3 id="pv-nome">—</h3><p id="pv-desc"></p><div class="dish__foot"><span class="price" id="pv-preco"></span></div></div></article></aside>
+    </div>
+  </main>
+</div>
+<script src="../config.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/pedido.js"></script>
+</body>
+</html>
